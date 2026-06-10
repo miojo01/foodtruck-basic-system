@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodTruck - Sabor sobre rodas</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/landing.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-content">
+            <div class="logo">
+                <i data-lucide="truck"></i> FoodTruck
+            </div>
+            <nav class="nav-links">
+                <a href="#inicio">Início</a>
+                <a href="#sobre">Sobre Nós</a>
+                <a href="#cardapio">Cardápio</a>
+                <a href="#contato">Contato</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="login.html" class="btn btn-outline">Admin</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Seção Início -->
+        <section id="inicio" class="hero-section">
+            <div class="container hero-content">
+                <div class="hero-text">
+                    <h1>O melhor sabor,<br>onde você estiver.</h1>
+                    <p>Ingredientes frescos, receitas artesanais e muito amor em cada mordida. Experimente a revolução da comida de rua.</p>
+                    <a href="#cardapio" class="btn btn-primary">Ver Cardápio</a>
+                </div>
+                <div class="hero-image">
+                    <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Hambúrguer Artesanal">
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Sobre Nós -->
+        <section id="sobre" class="about-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Sobre Nós</h2>
+                    <p>Nossa história sobre rodas</p>
+                </div>
+                <div class="about-content">
+                    <div class="about-image">
+                        <img src="https://foodtrucksp.com.br/wp-content/uploads/2022/07/food-truck-burguer-1024x768.jpeg" alt="Nosso Food Truck">
+                    </div>
+                    <div class="about-text">
+                        <h3>Paixão por comida boa!</h3>
+                        <p>Nascemos da vontade de levar comida de qualidade, com ingredientes selecionados e preparo cuidadoso, para as ruas da cidade.</p>
+                        <p>Acreditamos que a comida de rua pode ser extraordinária. Cada lanche que preparamos carrega nossa dedicação e respeito por você, nosso cliente.</p>
+                        <div class="features">
+                            <div class="feature-item">
+                                <i data-lucide="beef"></i>
+                                <span>Blend Artesanal</span>
+                            </div>
+                            <div class="feature-item">
+                                <i data-lucide="leaf"></i>
+                                <span>Ingredientes Frescos</span>
+                            </div>
+                            <div class="feature-item">
+                                <i data-lucide="clock"></i>
+                                <span>Preparo Rápido</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Cardápio -->
+        <section id="cardapio" class="menu-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Nosso Cardápio</h2>
+                    <p>Feito para dar água na boca</p>
+                </div>
+                <div class="menu-categories" id="menu-categories-container">
+                    <!-- Categorias renderizadas dinamicamente -->
+                    <button class="category-btn active" data-id="all">Todos</button>
+                </div>
+                <div class="menu-grid" id="menu-grid">
+                    <!-- Produtos renderizados dinamicamente -->
+                    <div class="loading">Carregando cardápio...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Contato -->
+        <section id="contato" class="contact-section">
+            <div class="container contact-content">
+                <div class="contact-info">
+                    <h2>Fale Conosco</h2>
+                    <p>Tem alguma dúvida, sugestão ou quer nos contratar para um evento? Envie uma mensagem!</p>
+                    
+                    <div class="info-items">
+                        <div class="info-item">
+                            <i data-lucide="map-pin"></i>
+                            <span>Acompanhe nossas redes para saber onde estamos!</span>
+                        </div>
+                        <div class="info-item">
+                            <i data-lucide="phone"></i>
+                            <span>(11) 99999-9999</span>
+                        </div>
+                        <div class="info-item">
+                            <i data-lucide="mail"></i>
+                            <span>contato@foodtruck.com</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form-container">
+                    <form id="contact-form" class="contact-form">
+                        <div class="form-group">
+                            <label for="nome_cliente">Nome</label>
+                            <input type="text" id="nome_cliente" required placeholder="Seu nome completo">
+                        </div>
+                        <div class="form-group">
+                            <label for="email_cliente">E-mail</label>
+                            <input type="email" id="email_cliente" required placeholder="seu@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="conteudo">Mensagem</label>
+                            <textarea id="conteudo" rows="4" required placeholder="Como podemos ajudar?"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" id="submit-contact">Enviar Mensagem</button>
+                        <div id="contact-message" class="alert hidden"></div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-logo">
+                <i data-lucide="truck"></i> FoodTruck
+            </div>
+            <p>&copy; 2026 FoodTruck. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="js/api.js"></script>
+    <script src="js/landing.js"></script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Admin - FoodTruck</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i data-lucide="shield"></i>
+                <h2>Admin</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </button>
+                <button class="nav-item" data-tab="produtos">
+                    <i data-lucide="package"></i> Produtos
+                </button>
+                <button class="nav-item" data-tab="categorias">
+                    <i data-lucide="tags"></i> Categorias
+                </button>
+                <button class="nav-item" data-tab="mensagens">
+                    <i data-lucide="message-square"></i> Mensagens
+                </button>
+                <button class="nav-item" data-tab="usuarios">
+                    <i data-lucide="users"></i> Usuários
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info" id="user-info-display">
+                    <!-- Nome do usuário preenchido via JS -->
+                </div>
+                <button class="btn btn-outline w-100" id="logout-btn">
+                    <i data-lucide="log-out"></i> Sair
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- Modal global para formulários CRUD -->
+            <div id="crud-modal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="modal-title">Título</h3>
+                        <button class="close-modal"><i data-lucide="x"></i></button>
+                    </div>
+                    <div class="modal-body" id="modal-body">
+                        <!-- Formulários inseridos via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Dashboard -->
+            <section id="tab-dashboard" class="tab-content active">
+                <header class="content-header">
+                    <h1>Dashboard</h1>
+                    <p>Bem-vindo ao painel de controle do FoodTruck.</p>
+                </header>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="package"></i></div>
+                        <div class="stat-details">
+                            <h3>Produtos</h3>
+                            <p id="stat-products">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="message-square"></i></div>
+                        <div class="stat-details">
+                            <h3>Mensagens</h3>
+                            <p id="stat-messages">0</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Produtos -->
+            <section id="tab-produtos" class="tab-content hidden">
+                <header class="content-header">
+                    <div>
+                        <h1>Produtos</h1>
+                        <p>Gerencie o cardápio.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('produto', 'create')">
+                        <i data-lucide="plus"></i> Novo Produto
+                    </button>
+                </header>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Imagem</th>
+                                <th>Nome</th>
+                                <th>Preço</th>
+                                <th>Categoria</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-produtos">
+                            <!-- JS fill -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Tab: Categorias -->
+            <section id="tab-categorias" class="tab-content hidden">
+                <header class="content-header">
+                    <div>
+                        <h1>Categorias</h1>
+                        <p>Organize seus produtos.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('categoria', 'create')">
+                        <i data-lucide="plus"></i> Nova Categoria
+                    </button>
+                </header>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-categorias">
+                            <!-- JS fill -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Tab: Mensagens -->
+            <section id="tab-mensagens" class="tab-content hidden">
+                <header class="content-header">
+                    <div>
+                        <h1>Mensagens</h1>
+                        <p>Contatos recebidos pelo site.</p>
+                    </div>
+                </header>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>E-mail</th>
+                                <th>Mensagem</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-mensagens">
+                            <!-- JS fill -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Tab: Usuários -->
+            <section id="tab-usuarios" class="tab-content hidden">
+                <header class="content-header">
+                    <div>
+                        <h1>Usuários</h1>
+                        <p>Pessoas com acesso ao painel.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('usuario', 'create')">
+                        <i data-lucide="plus"></i> Novo Usuário
+                    </button>
+                </header>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>E-mail</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-usuarios">
+                            <!-- JS fill -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="js/api.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
