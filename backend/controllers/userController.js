@@ -1,10 +1,12 @@
-import pool from '../config/database.js';
 import bcrypt from 'bcrypt';
+import { Usuario } from '../models/index.js';
 
 // Listar usuários
 export const getUsers = async (req, res) => {
   try {
-    const [users] = await pool.query('SELECT id, nome, email FROM usuarios');
+    const users = await Usuario.findAll({
+      attributes: ['id', 'nome', 'email'] // Omitir senha
+    });
     res.json(users);
   } catch (error) {
     res.status(500).json({ error: 'Erro ao buscar usuários.' });
@@ -15,9 +17,13 @@ export const getUsers = async (req, res) => {
 export const getUserById = async (req, res) => {
   try {
     const { id } = req.params;
-    const [users] = await pool.query('SELECT id, nome, email FROM usuarios WHERE id = ?', [id]);
-    if (users.length === 0) return res.status(404).json({ error: 'Usuário não encontrado.' });
-    res.json(users[0]);
+    const user = await Usuario.findByPk(id, {
+      attributes: ['id', 'nome', 'email'] // Omitir senha
+    });
+    
+    if (!user) return res.status(404).json({ error: 'Usuário não encontrado.' });
+    
+    res.json(user);
   } catch (error) {
     res.status(500).json({ error: 'Erro ao buscar usuário.' });
   }
@@ -27,16 +33,25 @@ export const getUserById = async (req, res) => {
 export const createUser = async (req, res) => {
   try {
     const { nome, email, senha } = req.body;
-    if (!nome || !email || !senha) return res.status(400).json({ error: 'Todos os campos são obrigatórios.' });
     
-    // Verificar se e-mail já existe
-    const [existing] = await pool.query('SELECT id FROM usuarios WHERE email = ?', [email]);
-    if (existing.length > 0) return res.status(400).json({ error: 'E-mail já está em uso.' });
+    if (!nome || !email || !senha) {
+      return res.status(400).json({ error: 'Nome, e-mail e senha são obrigatórios.' });
+    }
+
+    // Verifica se e-mail já existe
+    const existingUser = await Usuario.findOne({ where: { email } });
+    if (existingUser) {
+      return res.status(400).json({ error: 'E-mail já está em uso.' });
+    }
 
     const hashedPassword = await bcrypt.hash(senha, 10);
-    const [result] = await pool.query('INSERT INTO usuarios (nome, email, senha) VALUES (?, ?, ?)', [nome, email, hashedPassword]);
-    
-    res.status(201).json({ id: result.insertId, nome, email });
+    const newUser = await Usuario.create({
+      nome,
+      email,
+      senha: hashedPassword
+    });
+
+    res.status(201).json({ id: newUser.id, nome, email });
   } catch (error) {
     res.status(500).json({ error: 'Erro ao criar usuário.' });
   }
@@ -48,21 +63,29 @@ export const updateUser = async (req, res) => {
     const { id } = req.params;
     const { nome, email, senha } = req.body;
 
-    let query = 'UPDATE usuarios SET nome = ?, email = ?';
-    let params = [nome, email];
+    if (!nome || !email) {
+      return res.status(400).json({ error: 'Nome e e-mail são obrigatórios.' });
+    }
+
+    const user = await Usuario.findByPk(id);
+    if (!user) return res.status(404).json({ error: 'Usuário não encontrado.' });
+
+    // Verifica se o novo e-mail já pertence a outro usuário
+    if (email !== user.email) {
+      const existingEmail = await Usuario.findOne({ where: { email } });
+      if (existingEmail) {
+        return res.status(400).json({ error: 'E-mail já está em uso por outro usuário.' });
+      }
+    }
+
+    user.nome = nome;
+    user.email = email;
 
     if (senha) {
-      const hashedPassword = await bcrypt.hash(senha, 10);
-      query += ', senha = ?';
-      params.push(hashedPassword);
+      user.senha = await bcrypt.hash(senha, 10);
     }
-    
-    query += ' WHERE id = ?';
-    params.push(id);
 
-    const [result] = await pool.query(query, params);
-    if (result.affectedRows === 0) return res.status(404).json({ error: 'Usuário não encontrado.' });
-
+    await user.save();
     res.json({ message: 'Usuário atualizado com sucesso.' });
   } catch (error) {
     res.status(500).json({ error: 'Erro ao atualizar usuário.' });
@@ -73,9 +96,17 @@ export const updateUser = async (req, res) => {
 export const deleteUser = async (req, res) => {
   try {
     const { id } = req.params;
-    const [result] = await pool.query('DELETE FROM usuarios WHERE id = ?', [id]);
-    if (result.affectedRows === 0) return res.status(404).json({ error: 'Usuário não encontrado.' });
-    
+
+    // Impede a exclusão do único/último usuário administrador por segurança
+    const totalUsers = await Usuario.count();
+    if (totalUsers <= 1) {
+      return res.status(400).json({ error: 'Não é possível excluir o único usuário administrador do sistema.' });
+    }
+
+    const user = await Usuario.findByPk(id);
+    if (!user) return res.status(404).json({ error: 'Usuário não encontrado.' });
+
+    await user.destroy();
     res.json({ message: 'Usuário excluído com sucesso.' });
   } catch (error) {
     res.status(500).json({ error: 'Erro ao excluir usuário.' });

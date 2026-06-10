@@ -1,9 +1,11 @@
-import pool from '../config/database.js';
+import { Mensagem } from '../models/index.js';
 
 // Listar todas as mensagens (Admin)
 export const getMessages = async (req, res) => {
   try {
-    const [messages] = await pool.query('SELECT * FROM mensagens ORDER BY id DESC');
+    const messages = await Mensagem.findAll({
+      order: [['id', 'DESC']]
+    });
     res.json(messages);
   } catch (error) {
     res.status(500).json({ error: 'Erro ao buscar mensagens.' });
@@ -19,12 +21,13 @@ export const createMessage = async (req, res) => {
       return res.status(400).json({ error: 'Todos os campos são obrigatórios.' });
     }
 
-    const [result] = await pool.query(
-      'INSERT INTO mensagens (nome_cliente, email_cliente, conteudo) VALUES (?, ?, ?)',
-      [nome_cliente, email_cliente, conteudo]
-    );
+    const newMessage = await Mensagem.create({
+      nome_cliente,
+      email_cliente,
+      conteudo
+    });
 
-    res.status(201).json({ id: result.insertId, message: 'Mensagem enviada com sucesso!' });
+    res.status(201).json({ id: newMessage.id, message: 'Mensagem enviada com sucesso!' });
   } catch (error) {
     res.status(500).json({ error: 'Erro ao enviar mensagem.' });
   }
@@ -34,10 +37,11 @@ export const createMessage = async (req, res) => {
 export const deleteMessage = async (req, res) => {
   try {
     const { id } = req.params;
-    const [result] = await pool.query('DELETE FROM mensagens WHERE id = ?', [id]);
     
-    if (result.affectedRows === 0) return res.status(404).json({ error: 'Mensagem não encontrada.' });
+    const message = await Mensagem.findByPk(id);
+    if (!message) return res.status(404).json({ error: 'Mensagem não encontrada.' });
 
+    await message.destroy();
     res.json({ message: 'Mensagem excluída com sucesso.' });
   } catch (error) {
     res.status(500).json({ error: 'Erro ao excluir mensagem.' });

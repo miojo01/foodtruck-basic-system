@@ -1,14 +1,25 @@
-import pool from '../config/database.js';
+import { Produto, Categoria } from '../models/index.js';
 
 // Listar produtos
 export const getProducts = async (req, res) => {
   try {
-    const [products] = await pool.query(`
-      SELECT p.*, c.nome as categoria_nome 
-      FROM produtos p
-      LEFT JOIN categorias c ON p.categoria_id = c.id
-    `);
-    res.json(products);
+    const products = await Produto.findAll({
+      include: [{
+        model: Categoria,
+        as: 'categoria',
+        attributes: ['nome']
+      }]
+    });
+
+    // Mapear para manter o formato de retorno 'categoria_nome' esperado pelo frontend
+    const mappedProducts = products.map(p => {
+      const plainProduct = p.get({ plain: true });
+      plainProduct.categoria_nome = plainProduct.categoria ? plainProduct.categoria.nome : null;
+      delete plainProduct.categoria;
+      return plainProduct;
+    });
+
+    res.json(mappedProducts);
   } catch (error) {
     res.status(500).json({ error: 'Erro ao buscar produtos.' });
   }
@@ -18,15 +29,21 @@ export const getProducts = async (req, res) => {
 export const getProductById = async (req, res) => {
   try {
     const { id } = req.params;
-    const [products] = await pool.query(`
-      SELECT p.*, c.nome as categoria_nome 
-      FROM produtos p
-      LEFT JOIN categorias c ON p.categoria_id = c.id
-      WHERE p.id = ?
-    `, [id]);
+    const product = await Produto.findByPk(id, {
+      include: [{
+        model: Categoria,
+        as: 'categoria',
+        attributes: ['nome']
+      }]
+    });
     
-    if (products.length === 0) return res.status(404).json({ error: 'Produto não encontrado.' });
-    res.json(products[0]);
+    if (!product) return res.status(404).json({ error: 'Produto não encontrado.' });
+    
+    const plainProduct = product.get({ plain: true });
+    plainProduct.categoria_nome = plainProduct.categoria ? plainProduct.categoria.nome : null;
+    delete plainProduct.categoria;
+    
+    res.json(plainProduct);
   } catch (error) {
     res.status(500).json({ error: 'Erro ao buscar produto.' });
   }
@@ -41,12 +58,15 @@ export const createProduct = async (req, res) => {
       return res.status(400).json({ error: 'Nome, preço e categoria são obrigatórios.' });
     }
 
-    const [result] = await pool.query(
-      'INSERT INTO produtos (nome, descricao, preco, categoria_id, imagem_url) VALUES (?, ?, ?, ?, ?)', 
-      [nome, descricao || null, preco, categoria_id, imagem_url || null]
-    );
+    const newProduct = await Produto.create({
+      nome,
+      descricao: descricao || null,
+      preco,
+      categoria_id,
+      imagem_url: imagem_url || null
+    });
     
-    res.status(201).json({ id: result.insertId, nome, preco });
+    res.status(201).json({ id: newProduct.id, nome, preco });
   } catch (error) {
     res.status(500).json({ error: 'Erro ao criar produto.' });
   }
@@ -62,12 +82,16 @@ export const updateProduct = async (req, res) => {
       return res.status(400).json({ error: 'Nome, preço e categoria são obrigatórios.' });
     }
 
-    const [result] = await pool.query(
-      'UPDATE produtos SET nome = ?, descricao = ?, preco = ?, categoria_id = ?, imagem_url = ? WHERE id = ?',
-      [nome, descricao || null, preco, categoria_id, imagem_url || null, id]
-    );
+    const product = await Produto.findByPk(id);
+    if (!product) return res.status(404).json({ error: 'Produto não encontrado.' });
 
-    if (result.affectedRows === 0) return res.status(404).json({ error: 'Produto não encontrado.' });
+    await product.update({
+      nome,
+      descricao: descricao || null,
+      preco,
+      categoria_id,
+      imagem_url: imagem_url || null
+    });
 
     res.json({ message: 'Produto atualizado com sucesso.' });
   } catch (error) {
@@ -79,10 +103,11 @@ export const updateProduct = async (req, res) => {
 export const deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    const [result] = await pool.query('DELETE FROM produtos WHERE id = ?', [id]);
     
-    if (result.affectedRows === 0) return res.status(404).json({ error: 'Produto não encontrado.' });
+    const product = await Produto.findByPk(id);
+    if (!product) return res.status(404).json({ error: 'Produto não encontrado.' });
     
+    await product.destroy();
     res.json({ message: 'Produto excluído com sucesso.' });
   } catch (error) {
     res.status(500).json({ error: 'Erro ao excluir produto.' });

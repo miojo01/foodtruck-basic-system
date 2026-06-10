@@ -1,7 +1,7 @@
-import pool from '../config/database.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
+import { Usuario } from '../models/index.js';
 
 dotenv.config();
 
@@ -13,8 +13,7 @@ export const login = async (req, res) => {
       return res.status(400).json({ error: 'E-mail e senha são obrigatórios.' });
     }
 
-    const [users] = await pool.query('SELECT * FROM usuarios WHERE email = ?', [email]);
-    const user = users[0];
+    const user = await Usuario.findOne({ where: { email } });
 
     if (!user) {
       return res.status(401).json({ error: 'Credenciais inválidas.' });
